@@ -1,233 +1,576 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>아리아 가사 공부</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Noto Sans KR', sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="규니의 아리아 노트">
+    <title>규니의 아리아 노트 🎭</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-  /* 헤더 */
-  header { background: #16213e; padding: 20px; text-align: center; border-bottom: 2px solid #e94560; }
-  header h1 { font-size: 1.5rem; color: #e94560; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background-color: #F2F2F7;
+            color: #1C1C1E;
+            min-height: 100vh;
+        }
 
-  /* 메인 */
-  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .nav-bar {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid rgba(0,0,0,0.1);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
-  /* 작곡가 섹션 */
-  .composer-section { margin-bottom: 40px; }
-  .composer-name { font-size: 1.3rem; color: #e94560; border-bottom: 1px solid #e94560; padding-bottom: 8px; margin-bottom: 15px; }
+        .nav-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1C1C1E;
+        }
 
-  /* 곡 카드 */
-  .aria-card { background: #16213e; border-radius: 10px; padding: 15px 20px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; border: 1px solid #2a2a4a; }
-  .aria-card:hover { border-color: #e94560; transform: translateX(5px); }
-  .aria-title { font-size: 1rem; color: #fff; }
-  .aria-subtitle { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
+        .nav-back {
+            font-size: 17px;
+            color: #007AFF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            padding: 0;
+        }
 
-  /* 곡 상세 페이지 */
-  .page { display: none; }
-  .page.active { display: block; }
+        .main-header {
+            padding: 20px 20px 10px;
+        }
 
-  /* 뒤로가기 */
-  .back-btn { background: none; border: 1px solid #e94560; color: #e94560; padding: 8px 16px; border-radius: 20px; cursor: pointer; margin-bottom: 20px; font-size: 0.9rem; }
-  .back-btn:hover { background: #e94560; color: #fff; }
+        .main-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #1C1C1E;
+            letter-spacing: -0.5px;
+        }
 
-  /* 탭 */
-  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  .tab-btn { background: #16213e; border: 1px solid #2a2a4a; color: #aaa; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
-  .tab-btn.active { background: #e94560; border-color: #e94560; color: #fff; }
+        .main-subtitle {
+            font-size: 15px;
+            color: #8E8E93;
+            margin-top: 4px;
+        }
 
-  /* 탭 내용 */
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
+        .section {
+            margin: 0 20px 24px;
+        }
 
-  /* 원문 가사 */
-  .lyric-line { padding: 10px 15px; border-radius: 8px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; font-size: 1rem; line-height: 1.6; }
-  .lyric-line:hover { background: #16213e; border-color: #e94560; }
-  .lyric-line.active { background: #16213e; border-color: #e94560; }
+        .section-header {
+            font-size: 13px;
+            font-weight: 600;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
 
-  /* 분석 패널 */
-  .analysis-panel { display: none; background: #0f3460; border-radius: 10px; padding: 15px; margin-bottom: 6px; border-left: 3px solid #e94560; }
-  .analysis-panel.active { display: block; }
-  .analysis-section { margin-bottom: 12px; }
-  .analysis-label { font-size: 0.75rem; color: #e94560; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-  .analysis-content { font-size: 0.9rem; line-height: 1.6; }
-  .word-item { display: inline-block; background: #16213e; border-radius: 6px; padding: 4px 10px; margin: 3px; font-size: 0.85rem; }
-  .word-item .word { color: #fff; }
-  .word-item .ipa { color: #aaa; font-size: 0.75rem; }
-  .word-item .meaning { color: #ffd700; font-size: 0.75rem; }
+        .card-list {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
 
-  /* 단어 분석 탭 */
-  .vocab-item { background: #16213e; border-radius: 10px; padding: 15px; margin-bottom: 10px; }
-  .vocab-word { font-size: 1.1rem; color: #fff; margin-bottom: 5px; }
-  .vocab-ipa { color: #aaa; font-size: 0.85rem; margin-bottom: 5px; }
-  .vocab-meaning { color: #ffd700; font-size: 0.9rem; }
+        .card-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-bottom: 0.5px solid #F2F2F7;
+        }
 
-  /* 번역 탭 */
-  .translation-block { background: #16213e; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
-  .translation-original { color: #aaa; font-style: italic; margin-bottom: 8px; line-height: 1.6; }
-  .translation-literal { color: #fff; margin-bottom: 8px; line-height: 1.6; }
-  .translation-free { color: #ffd700; line-height: 1.6; }
-</style>
+        .card-item:last-child { border-bottom: none; }
+        .card-item:active { background: #F2F2F7; }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .card-content { flex: 1; }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1C1C1E;
+            margin-bottom: 2px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #8E8E93;
+        }
+
+        .card-chevron {
+            color: #C7C7CC;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+
+        /* 아리아 상세 */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .detail-header {
+            background: white;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-bottom: 0.5px solid #E5E5EA;
+        }
+
+        .detail-opera {
+            font-size: 13px;
+            color: #007AFF;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .detail-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1C1C1E;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .detail-composer {
+            font-size: 15px;
+            color: #8E8E93;
+        }
+
+        /* 세그먼트 */
+        .segment-wrap {
+            padding: 0 20px;
+            margin-bottom: 16px;
+        }
+
+        .segment-control {
+            display: flex;
+            background: #E5E5EA;
+            border-radius: 9px;
+            padding: 2px;
+        }
+
+        .segment-btn {
+            flex: 1;
+            padding: 7px;
+            border: none;
+            background: transparent;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #8E8E93;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .segment-btn.active {
+            background: white;
+            color: #1C1C1E;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+
+        /* 탭 내용 */
+        .tab-content { display: none; padding: 0 20px; }
+        .tab-content.active { display: block; }
+
+        /* 원문 가사 */
+        .lyric-line {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #1C1C1E;
+            transition: background 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .lyric-line:active { background: #F2F2F7; }
+
+        .lyric-line.active {
+            background: #E5F0FF;
+            border-color: #007AFF;
+            color: #007AFF;
+        }
+
+        /* 분석 패널 */
+        .analysis-panel {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 8px;
+            margin-top: -4px;
+            border-left: 3px solid #007AFF;
+        }
+
+        .analysis-panel.active { display: block; }
+
+        .analysis-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #007AFF;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            margin-top: 12px;
+        }
+
+        .analysis-label:first-child { margin-top: 0; }
+
+        .word-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .word-chip {
+            background: #F2F2F7;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        .word-chip .w { font-size: 15px; font-weight: 600; color: #1C1C1E; }
+        .word-chip .ipa { font-size: 12px; color: #8E8E93; margin-top: 2px; }
+        .word-chip .meaning { font-size: 12px; color: #007AFF; margin-top: 2px; }
+
+        .literal-text {
+            font-size: 15px;
+            color: #3C3C43;
+            line-height: 1.5;
+        }
+
+        .free-text {
+            font-size: 15px;
+            color: #1C1C1E;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* 단어 분석 탭 */
+        .vocab-item {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .vocab-word {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1C1C1E;
+            min-width: 100px;
+        }
+
+        .vocab-right { flex: 1; }
+        .vocab-ipa { font-size: 13px; color: #8E8E93; margin-bottom: 3px; }
+        .vocab-meaning { font-size: 14px; color: #007AFF; }
+
+        /* 번역 탭 */
+        .translation-item {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+        }
+
+        .trans-original {
+            font-size: 15px;
+            color: #8E8E93;
+            font-style: italic;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .trans-literal {
+            font-size: 14px;
+            color: #3C3C43;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .trans-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .trans-free {
+            font-size: 15px;
+            color: #1C1C1E;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+    </style>
 </head>
 <body>
 
 <!-- 메인 페이지 -->
 <div id="main-page" class="page active">
-  <header>
-    <h1>🎭 아리아 가사 공부</h1>
-  </header>
-  <div class="container">
-
-    <!-- 베르디 -->
-    <div class="composer-section">
-      <div class="composer-name">베르디</div>
-      <div class="aria-card" onclick="openAria('eri-tu')">
-        <div class="aria-title">Eri tu che macchiavi quell'anima</div>
-        <div class="aria-subtitle">가면무도회 (Un ballo in maschera)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('il-balen')">
-        <div class="aria-title">Il balen del suo sorriso</div>
-        <div class="aria-subtitle">트로바토레 (Il trovatore)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('cortigiani')">
-        <div class="aria-title">Cortigiani, vil razza dannata</div>
-        <div class="aria-subtitle">리골레토 (Rigoletto)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('hai-gia')">
-        <div class="aria-title">Hai già vinta la causa... Vedrò mentr'io sospiro</div>
-        <div class="aria-subtitle">피가로의 결혼 (Le nozze di Figaro)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('di-provenza')">
-        <div class="aria-title">Di Provenza il mar, il suol</div>
-        <div class="aria-subtitle">라 트라비아타 (La traviata)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('per-me-giunto')">
-        <div class="aria-title">Per me giunto è il dì supremo</div>
-        <div class="aria-subtitle">돈 카를로 (Don Carlo)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('io-morro')">
-        <div class="aria-title">Io morrò, ma lieto in core</div>
-        <div class="aria-subtitle">돈 카를로 (Don Carlo)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('pieta-rispetto')">
-        <div class="aria-title">Pietà, rispetto, amore</div>
-        <div class="aria-subtitle">맥베스 (Macbeth)</div>
-      </div>
+    <div class="nav-bar">
+        <div style="width:60px"></div>
+        <div class="nav-title">규니의 아리아 노트</div>
+        <div style="width:60px"></div>
     </div>
 
-    <!-- 레온카발로 -->
-    <div class="composer-section">
-      <div class="composer-name">레온카발로</div>
-      <div class="aria-card" onclick="openAria('si-puo')">
-        <div class="aria-title">Si può? (프롤로그)</div>
-        <div class="aria-subtitle">팔리아치 (Pagliacci)</div>
-      </div>
+    <div class="main-header">
+        <div class="main-title">아리아 노트 🎭</div>
+        <div class="main-subtitle">16곡 · 바리톤 레퍼토리</div>
     </div>
 
-    <!-- 조르다노 -->
-    <div class="composer-section">
-      <div class="composer-name">조르다노</div>
-      <div class="aria-card" onclick="openAria('nemico')">
-        <div class="aria-title">Nemico della patria</div>
-        <div class="aria-subtitle">안드레아 셰니에 (Andrea Chénier)</div>
-      </div>
-    </div>
+    <div style="padding: 10px 0 20px;">
 
-    <!-- 바그너 -->
-    <div class="composer-section">
-      <div class="composer-name">바그너</div>
-      <div class="aria-card" onclick="openAria('abendstern')">
-        <div class="aria-title">O du mein holder Abendstern</div>
-        <div class="aria-subtitle">탄호이저 (Tannhäuser)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('sehnen')">
-        <div class="aria-title">Mein Sehnen, mein Wähnen</div>
-        <div class="aria-subtitle">뉘른베르크의 명가수 (Die Meistersinger von Nürnberg)</div>
-      </div>
-    </div>
+        <!-- 베르디 -->
+        <div class="section">
+            <div class="section-header">베르디</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('eri-tu')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Eri tu che macchiavi quell'anima</div>
+                        <div class="card-subtitle">가면무도회</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('il-balen')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Il balen del suo sorriso</div>
+                        <div class="card-subtitle">트로바토레</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('cortigiani')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Cortigiani, vil razza dannata</div>
+                        <div class="card-subtitle">리골레토</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('di-provenza')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Di Provenza il mar, il suol</div>
+                        <div class="card-subtitle">라 트라비아타</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('per-me-giunto')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Per me giunto è il dì supremo</div>
+                        <div class="card-subtitle">돈 카를로</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('io-morro')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Io morrò, ma lieto in core</div>
+                        <div class="card-subtitle">돈 카를로</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('pieta-rispetto')">
+                    <div class="card-icon" style="background:#E5F0FF;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Pietà, rispetto, amore</div>
+                        <div class="card-subtitle">맥베스</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
 
-    <!-- 로시니 -->
-    <div class="composer-section">
-      <div class="composer-name">로시니</div>
-      <div class="aria-card" onclick="openAria('largo')">
-        <div class="aria-title">Largo al factotum della città</div>
-        <div class="aria-subtitle">세비야의 이발사 (Il barbiere di Siviglia)</div>
-      </div>
-    </div>
+        <!-- 모차르트 -->
+        <div class="section">
+            <div class="section-header">모차르트</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('hai-gia')">
+                    <div class="card-icon" style="background:#FFE5E5;">🎼</div>
+                    <div class="card-content">
+                        <div class="card-title">Hai già vinta la causa... Vedrò mentr'io sospiro</div>
+                        <div class="card-subtitle">피가로의 결혼</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('aprite')">
+                    <div class="card-icon" style="background:#FFE5E5;">🎼</div>
+                    <div class="card-content">
+                        <div class="card-title">Aprite un po' quegli occhi</div>
+                        <div class="card-subtitle">피가로의 결혼</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('rivolgete')">
+                    <div class="card-icon" style="background:#FFE5E5;">🎼</div>
+                    <div class="card-content">
+                        <div class="card-title">Rivolgete a lui lo sguardo</div>
+                        <div class="card-subtitle">코지 판 투테</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
 
-    <!-- 모차르트 -->
-    <div class="composer-section">
-      <div class="composer-name">모차르트</div>
-      <div class="aria-card" onclick="openAria('hai-gia')">
-        <div class="aria-title">Hai già vinta la causa... Vedrò mentr'io sospiro</div>
-        <div class="aria-subtitle">피가로의 결혼 (Le nozze di Figaro)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('aprite')">
-        <div class="aria-title">Aprite un po' quegli occhi</div>
-        <div class="aria-subtitle">피가로의 결혼 (Le nozze di Figaro)</div>
-      </div>
-      <div class="aria-card" onclick="openAria('rivolgete')">
-        <div class="aria-title">Rivolgete a lui lo sguardo</div>
-        <div class="aria-subtitle">코지 판 투테 (Così fan tutte)</div>
-      </div>
-    </div>
+        <!-- 레온카발로 -->
+        <div class="section">
+            <div class="section-header">레온카발로</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('si-puo')">
+                    <div class="card-icon" style="background:#E5FFE9;">🎪</div>
+                    <div class="card-content">
+                        <div class="card-title">Si può? (프롤로그)</div>
+                        <div class="card-subtitle">팔리아치</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
 
-    <!-- 구노 -->
-    <div class="composer-section">
-      <div class="composer-name">구노</div>
-      <div class="aria-card" onclick="openAria('avant')">
-        <div class="aria-title">Avant de quitter ces lieux</div>
-        <div class="aria-subtitle">파우스트 (Faust)</div>
-      </div>
-    </div>
+        <!-- 조르다노 -->
+        <div class="section">
+            <div class="section-header">조르다노</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('nemico')">
+                    <div class="card-icon" style="background:#FFF5E5;">🎵</div>
+                    <div class="card-content">
+                        <div class="card-title">Nemico della patria</div>
+                        <div class="card-subtitle">안드레아 셰니에</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
 
-  </div>
+        <!-- 바그너 -->
+        <div class="section">
+            <div class="section-header">바그너</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('abendstern')">
+                    <div class="card-icon" style="background:#F0E5FF;">🌟</div>
+                    <div class="card-content">
+                        <div class="card-title">O du mein holder Abendstern</div>
+                        <div class="card-subtitle">탄호이저</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+                <div class="card-item" onclick="openAria('sehnen')">
+                    <div class="card-icon" style="background:#F0E5FF;">🌟</div>
+                    <div class="card-content">
+                        <div class="card-title">Mein Sehnen, mein Wähnen</div>
+                        <div class="card-subtitle">뉘른베르크의 명가수</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 로시니 -->
+        <div class="section">
+            <div class="section-header">로시니</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('largo')">
+                    <div class="card-icon" style="background:#E5FFFE;">🎭</div>
+                    <div class="card-content">
+                        <div class="card-title">Largo al factotum della città</div>
+                        <div class="card-subtitle">세비야의 이발사</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 구노 -->
+        <div class="section">
+            <div class="section-header">구노</div>
+            <div class="card-list">
+                <div class="card-item" onclick="openAria('avant')">
+                    <div class="card-icon" style="background:#FFE5F5;">🎵</div>
+                    <div class="card-content">
+                        <div class="card-title">Avant de quitter ces lieux</div>
+                        <div class="card-subtitle">파우스트</div>
+                    </div>
+                    <div class="card-chevron">›</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
 
 <!-- 아리아 상세 페이지 -->
 <div id="aria-page" class="page">
-  <header>
-    <div class="container">
-      <button class="back-btn" onclick="goBack()">← 목록으로</button>
-      <h1 id="aria-page-title"></h1>
-      <p id="aria-page-subtitle" style="color:#aaa; font-size:0.85rem; margin-top:5px;"></p>
-    </div>
-  </header>
-  <div class="container">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('lyrics')">원문 가사</button>
-      <button class="tab-btn" onclick="switchTab('vocab')">단어 분석</button>
-      <button class="tab-btn" onclick="switchTab('translation')">번역</button>
+    <div class="nav-bar">
+        <button class="nav-back" onclick="goBack()">‹ 목록</button>
+        <div class="nav-title" id="nav-aria-title"></div>
+        <div style="width:60px"></div>
     </div>
 
-    <!-- 원문 가사 탭 -->
-    <div id="tab-lyrics" class="tab-content active">
-      <div id="lyrics-container"></div>
+    <div class="detail-header">
+        <div class="detail-opera" id="detail-opera"></div>
+        <div class="detail-title" id="detail-title"></div>
+        <div class="detail-composer" id="detail-composer"></div>
     </div>
 
-    <!-- 단어 분석 탭 -->
-    <div id="tab-vocab" class="tab-content">
-      <div id="vocab-container"></div>
+    <div class="segment-wrap">
+        <div class="segment-control">
+            <button class="segment-btn active" onclick="switchTab('lyrics', this)">원문 가사</button>
+            <button class="segment-btn" onclick="switchTab('vocab', this)">단어 분석</button>
+            <button class="segment-btn" onclick="switchTab('translation', this)">번역</button>
+        </div>
     </div>
 
-    <!-- 번역 탭 -->
-    <div id="tab-translation" class="tab-content">
-      <div id="translation-container"></div>
-    </div>
-  </div>
+    <div id="tab-lyrics" class="tab-content active"></div>
+    <div id="tab-vocab" class="tab-content"></div>
+    <div id="tab-translation" class="tab-content"></div>
 </div>
 
 <script>
-// =====================
-// 아리아 데이터
-// =====================
 const ariaData = {
 
   'eri-tu': {
     title: "Eri tu che macchiavi quell'anima",
-    subtitle: "가면무도회 (Un ballo in maschera) - 베르디",
+    opera: "가면무도회 (Un ballo in maschera)",
+    composer: "베르디",
     lyrics: [
       {
         line: "Eri tu che macchiavi quell'anima,",
@@ -235,7 +578,7 @@ const ariaData = {
           { word: "Eri", ipa: "[ˈɛːri]", meaning: "너였다 (essere 2인칭 단수 반과거)" },
           { word: "tu", ipa: "[tu]", meaning: "너" },
           { word: "che", ipa: "[ke]", meaning: "~한 (관계대명사)" },
-          { word: "macchiavi", ipa: "[makˈkjaːvi]", meaning: "더럽혔다 (macchiare 2인칭 단수 반과거)" },
+          { word: "macchiavi", ipa: "[makˈkjaːvi]", meaning: "더럽혔다 (macchiare 반과거)" },
           { word: "quell'anima", ipa: "[kwelˈlaːnima]", meaning: "그 영혼을" },
         ],
         literal: "너였구나, 그 영혼을 더럽힌 것이,",
@@ -275,7 +618,7 @@ const ariaData = {
         line: "O dolcezze perdute! o memorie",
         words: [
           { word: "O", ipa: "[ɔ]", meaning: "오! (감탄사)" },
-          { word: "dolcezze", ipa: "[dolˈtʃettse]", meaning: "달콤함, 감미로움 (복수)" },
+          { word: "dolcezze", ipa: "[dolˈtʃettse]", meaning: "달콤함 (복수)" },
           { word: "perdute", ipa: "[perˈduːte]", meaning: "잃어버린" },
           { word: "memorie", ipa: "[meˈmɔːrje]", meaning: "추억들" },
         ],
@@ -344,7 +687,6 @@ const ariaData = {
       {
         line: "O dolcezze perdute! o speranze",
         words: [
-          { word: "O", ipa: "[ɔ]", meaning: "오! (감탄사)" },
           { word: "dolcezze perdute", ipa: "[dolˈtʃettse perˈduːte]", meaning: "잃어버린 달콤함" },
           { word: "speranze", ipa: "[speˈrantse]", meaning: "희망들" },
         ],
@@ -387,141 +729,33 @@ const ariaData = {
 
   'il-balen': {
     title: "Il balen del suo sorriso",
-    subtitle: "트로바토레 (Il trovatore) - 베르디",
+    opera: "트로바토레 (Il trovatore)",
+    composer: "베르디",
     lyrics: [
-      {
-        line: "Il balen del suo sorriso",
-        words: [
-          { word: "Il balen", ipa: "[il baˈlɛn]", meaning: "번쩍임, 빛남" },
-          { word: "del suo sorriso", ipa: "[del ˈsuːo sorˈriːzo]", meaning: "그녀의 미소의" },
-        ],
-        literal: "그녀의 미소의 번쩍임",
-        free: "그녀의 미소가 빛나는 것"
-      },
-      {
-        line: "d'una stella vince il raggio;",
-        words: [
-          { word: "d'una stella", ipa: "[ˈduːna ˈstɛlla]", meaning: "별의" },
-          { word: "vince", ipa: "[ˈvintʃe]", meaning: "능가한다" },
-          { word: "il raggio", ipa: "[il ˈraddʒo]", meaning: "빛, 광선" },
-        ],
-        literal: "별의 빛을 능가한다;",
-        free: "별빛보다도 더 찬란하다;"
-      },
-      {
-        line: "il fulgor del suo bel viso",
-        words: [
-          { word: "il fulgor", ipa: "[il fulˈɡɔːr]", meaning: "광채, 빛남" },
-          { word: "del suo bel viso", ipa: "[del ˈsuːo bɛl ˈviːzo]", meaning: "그녀의 아름다운 얼굴의" },
-        ],
-        literal: "그녀의 아름다운 얼굴의 광채는",
-        free: "그녀의 아름다운 얼굴에서 뿜어나오는 광채는"
-      },
-      {
-        line: "nova luce al dì dà;",
-        words: [
-          { word: "nova luce", ipa: "[ˈnɔːva ˈluːtʃe]", meaning: "새로운 빛" },
-          { word: "al dì", ipa: "[al diː]", meaning: "낮에" },
-          { word: "dà", ipa: "[da]", meaning: "준다" },
-        ],
-        literal: "낮에 새로운 빛을 준다;",
-        free: "대낮에도 새로운 빛을 더해준다;"
-      },
-      {
-        line: "ah! l'amor, l'amore ond'ardo",
-        words: [
-          { word: "ah!", ipa: "[a]", meaning: "아! (감탄사)" },
-          { word: "l'amor", ipa: "[laˈmɔːr]", meaning: "사랑" },
-          { word: "ond'ardo", ipa: "[onˈdardo]", meaning: "내가 불타는 (ardere 1인칭 단수)" },
-        ],
-        literal: "아! 내가 불타는 사랑,",
-        free: "아! 내 가슴을 불태우는 이 사랑,"
-      },
-      {
-        line: "le favelli in mio favor!",
-        words: [
-          { word: "le favelli", ipa: "[le faˈvɛlli]", meaning: "그녀에게 말해다오 (favellare 접속법)" },
-          { word: "in mio favor", ipa: "[in ˈmiːo faˈvɔːr]", meaning: "나를 위해" },
-        ],
-        literal: "나를 위해 그녀에게 말해다오!",
-        free: "나를 위해 그녀에게 전해다오!"
-      },
-      {
-        line: "Speranza non m'abbandona;",
-        words: [
-          { word: "Speranza", ipa: "[speˈrantsa]", meaning: "희망" },
-          { word: "non m'abbandona", ipa: "[non mabbanˈdɔːna]", meaning: "나를 버리지 않는다" },
-        ],
-        literal: "희망은 나를 버리지 않는다;",
-        free: "희망은 아직 나를 떠나지 않았다;"
-      },
-      {
-        line: "conforto, ah! mi porge amor.",
-        words: [
-          { word: "conforto", ipa: "[konˈfɔːrto]", meaning: "위안" },
-          { word: "ah!", ipa: "[a]", meaning: "아! (감탄사)" },
-          { word: "mi porge", ipa: "[mi ˈpɔːrdʒe]", meaning: "나에게 준다" },
-          { word: "amor", ipa: "[aˈmɔːr]", meaning: "사랑" },
-        ],
-        literal: "아! 사랑이 나에게 위안을 준다.",
-        free: "아! 사랑이 나에게 위안을 가져다준다."
-      },
-      {
-        line: "Ah! l'amor, l'amore ond'ardo",
-        words: [
-          { word: "Ah!", ipa: "[a]", meaning: "아! (감탄사)" },
-          { word: "l'amor", ipa: "[laˈmɔːr]", meaning: "사랑" },
-          { word: "ond'ardo", ipa: "[onˈdardo]", meaning: "내가 불타는" },
-        ],
-        literal: "아! 내가 불타는 사랑,",
-        free: "아! 내 가슴을 불태우는 이 사랑,"
-      },
-      {
-        line: "le favelli in mio favor!",
-        words: [
-          { word: "le favelli", ipa: "[le faˈvɛlli]", meaning: "그녀에게 말해다오" },
-          { word: "in mio favor", ipa: "[in ˈmiːo faˈvɔːr]", meaning: "나를 위해" },
-        ],
-        literal: "나를 위해 그녀에게 말해다오!",
-        free: "나를 위해 그녀에게 전해다오!"
-      },
-      {
-        line: "Per me ora fatale,",
-        words: [
-          { word: "Per me", ipa: "[per me]", meaning: "나에게" },
-          { word: "ora fatale", ipa: "[ˈɔːra faˈtaːle]", meaning: "운명의 시간" },
-        ],
-        literal: "나에게 운명의 시간이여,",
-        free: "나에게 찾아온 운명의 순간이여,"
-      },
-      {
-        line: "non incrudelir!",
-        words: [
-          { word: "non incrudelir", ipa: "[non inkrudeˈliːr]", meaning: "잔인하게 굴지 마라" },
-        ],
-        literal: "잔인하게 굴지 마라!",
-        free: "나에게 잔인하게 굴지 마라!"
-      },
+      { line: "Il balen del suo sorriso", words: [{ word: "Il balen", ipa: "[il baˈlɛn]", meaning: "번쩍임, 빛남" }, { word: "del suo sorriso", ipa: "[del ˈsuːo sorˈriːzo]", meaning: "그녀의 미소의" }], literal: "그녀의 미소의 번쩍임", free: "그녀의 미소가 빛나는 것" },
+      { line: "d'una stella vince il raggio;", words: [{ word: "d'una stella", ipa: "[ˈduːna ˈstɛlla]", meaning: "별의" }, { word: "vince", ipa: "[ˈvintʃe]", meaning: "능가한다" }, { word: "il raggio", ipa: "[il ˈraddʒo]", meaning: "빛, 광선" }], literal: "별의 빛을 능가한다;", free: "별빛보다도 더 찬란하다;" },
+      { line: "il fulgor del suo bel viso", words: [{ word: "il fulgor", ipa: "[il fulˈɡɔːr]", meaning: "광채" }, { word: "del suo bel viso", ipa: "[del ˈsuːo bɛl ˈviːzo]", meaning: "그녀의 아름다운 얼굴의" }], literal: "그녀의 아름다운 얼굴의 광채는", free: "그녀의 아름다운 얼굴에서 뿜어나오는 광채는" },
+      { line: "nova luce al dì dà;", words: [{ word: "nova luce", ipa: "[ˈnɔːva ˈluːtʃe]", meaning: "새로운 빛" }, { word: "al dì", ipa: "[al diː]", meaning: "낮에" }, { word: "dà", ipa: "[da]", meaning: "준다" }], literal: "낮에 새로운 빛을 준다;", free: "대낮에도 새로운 빛을 더해준다;" },
+      { line: "ah! l'amor, l'amore ond'ardo", words: [{ word: "l'amor", ipa: "[laˈmɔːr]", meaning: "사랑" }, { word: "ond'ardo", ipa: "[onˈdardo]", meaning: "내가 불타는" }], literal: "아! 내가 불타는 사랑,", free: "아! 내 가슴을 불태우는 이 사랑," },
+      { line: "le favelli in mio favor!", words: [{ word: "le favelli", ipa: "[le faˈvɛlli]", meaning: "그녀에게 말해다오" }, { word: "in mio favor", ipa: "[in ˈmiːo faˈvɔːr]", meaning: "나를 위해" }], literal: "나를 위해 그녀에게 말해다오!", free: "나를 위해 그녀에게 전해다오!" },
+      { line: "Speranza non m'abbandona;", words: [{ word: "Speranza", ipa: "[speˈrantsa]", meaning: "희망" }, { word: "non m'abbandona", ipa: "[non mabbanˈdɔːna]", meaning: "나를 버리지 않는다" }], literal: "희망은 나를 버리지 않는다;", free: "희망은 아직 나를 떠나지 않았다;" },
+      { line: "conforto, ah! mi porge amor.", words: [{ word: "conforto", ipa: "[konˈfɔːrto]", meaning: "위안" }, { word: "mi porge", ipa: "[mi ˈpɔːrdʒe]", meaning: "나에게 준다" }, { word: "amor", ipa: "[aˈmɔːr]", meaning: "사랑" }], literal: "아! 사랑이 나에게 위안을 준다.", free: "아! 사랑이 나에게 위안을 가져다준다." },
+      { line: "Per me ora fatale,", words: [{ word: "Per me", ipa: "[per me]", meaning: "나에게" }, { word: "ora fatale", ipa: "[ˈɔːra faˈtaːle]", meaning: "운명의 시간" }], literal: "나에게 운명의 시간이여,", free: "나에게 찾아온 운명의 순간이여," },
+      { line: "non incrudelir!", words: [{ word: "non incrudelir", ipa: "[non inkrudeˈliːr]", meaning: "잔인하게 굴지 마라" }], literal: "잔인하게 굴지 마라!", free: "나에게 잔인하게 굴지 마라!" },
     ]
   },
 
 };
 
-// =====================
 // 페이지 전환
-// =====================
-let currentAria = null;
-
 function openAria(ariaId) {
   const aria = ariaData[ariaId];
-  if (!aria) {
-    alert('준비 중인 곡입니다!');
-    return;
-  }
-  currentAria = ariaId;
+  if (!aria) { alert('준비 중인 곡입니다! 곧 추가할게요 😊'); return; }
 
-  document.getElementById('aria-page-title').textContent = aria.title;
-  document.getElementById('aria-page-subtitle').textContent = aria.subtitle;
+  document.getElementById('nav-aria-title').textContent = aria.composer;
+  document.getElementById('detail-opera').textContent = aria.opera;
+  document.getElementById('detail-title').textContent = aria.title;
+  document.getElementById('detail-composer').textContent = aria.composer;
 
   renderLyrics(aria);
   renderVocab(aria);
@@ -530,65 +764,51 @@ function openAria(ariaId) {
   document.getElementById('main-page').classList.remove('active');
   document.getElementById('aria-page').classList.add('active');
 
-  // 탭 초기화
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  document.querySelector('.tab-btn').classList.add('active');
-  document.getElementById('tab-lyrics').classList.add('active');
+  document.querySelectorAll('.segment-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  document.querySelectorAll('.tab-content').forEach((c,i) => c.classList.toggle('active', i===0));
 
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
 }
 
 function goBack() {
   document.getElementById('aria-page').classList.remove('active');
   document.getElementById('main-page').classList.add('active');
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
 }
 
-function switchTab(tabName) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  event.target.classList.add('active');
+  btn.classList.add('active');
   document.getElementById('tab-' + tabName).classList.add('active');
 }
 
-// =====================
 // 렌더링
-// =====================
 function renderLyrics(aria) {
-  const container = document.getElementById('lyrics-container');
+  const container = document.getElementById('tab-lyrics');
   container.innerHTML = '';
-
   aria.lyrics.forEach((item, index) => {
     const lineDiv = document.createElement('div');
     lineDiv.className = 'lyric-line';
-    lineDiv.textContent = item.line;
-    lineDiv.onclick = () => toggleAnalysis(index);
     lineDiv.id = 'line-' + index;
+    lineDiv.textContent = item.line;
+    lineDiv.onclick = () => toggleAnalysis(index, aria);
 
     const panelDiv = document.createElement('div');
     panelDiv.className = 'analysis-panel';
     panelDiv.id = 'panel-' + index;
 
-    // 단어 분석
-    let wordsHTML = '<div class="analysis-section"><div class="analysis-label">단어 분석</div><div>';
+    let html = '<div class="analysis-label">단어 분석</div><div class="word-grid">';
     item.words.forEach(w => {
-      wordsHTML += `<div class="word-item">
-        <div class="word">${w.word}</div>
-        <div class="ipa">${w.ipa}</div>
-        <div class="meaning">${w.meaning}</div>
-      </div>`;
+      html += `<div class="word-chip"><div class="w">${w.word}</div><div class="ipa">${w.ipa}</div><div class="meaning">${w.meaning}</div></div>`;
     });
-    wordsHTML += '</div></div>';
+    html += `</div>
+      <div class="analysis-label" style="margin-top:12px;">직역</div>
+      <div class="literal-text">${item.literal}</div>
+      <div class="analysis-label" style="margin-top:12px;">의역</div>
+      <div class="free-text">${item.free}</div>`;
 
-    // 직역
-    const literalHTML = `<div class="analysis-section"><div class="analysis-label">직역</div><div class="analysis-content">${item.literal}</div></div>`;
-
-    // 의역
-    const freeHTML = `<div class="analysis-section"><div class="analysis-label">의역</div><div class="analysis-content" style="color:#ffd700">${item.free}</div></div>`;
-
-    panelDiv.innerHTML = wordsHTML + literalHTML + freeHTML;
-
+    panelDiv.innerHTML = html;
     container.appendChild(lineDiv);
     container.appendChild(panelDiv);
   });
@@ -599,11 +819,9 @@ function toggleAnalysis(index) {
   const panel = document.getElementById('panel-' + index);
   const isActive = panel.classList.contains('active');
 
-  // 모두 닫기
   document.querySelectorAll('.analysis-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('active'));
 
-  // 클릭한 것만 열기 (이미 열려있으면 닫기)
   if (!isActive) {
     panel.classList.add('active');
     line.classList.add('active');
@@ -611,41 +829,38 @@ function toggleAnalysis(index) {
 }
 
 function renderVocab(aria) {
-  const container = document.getElementById('vocab-container');
+  const container = document.getElementById('tab-vocab');
   container.innerHTML = '';
-
-  const allWords = [];
+  const seen = new Set();
   aria.lyrics.forEach(item => {
     item.words.forEach(w => {
-      if (!allWords.find(x => x.word === w.word)) {
-        allWords.push(w);
+      if (!seen.has(w.word)) {
+        seen.add(w.word);
+        container.innerHTML += `
+          <div class="vocab-item">
+            <div class="vocab-word">${w.word}</div>
+            <div class="vocab-right">
+              <div class="vocab-ipa">${w.ipa}</div>
+              <div class="vocab-meaning">${w.meaning}</div>
+            </div>
+          </div>`;
       }
     });
-  });
-
-  allWords.forEach(w => {
-    container.innerHTML += `
-      <div class="vocab-item">
-        <div class="vocab-word">${w.word}</div>
-        <div class="vocab-ipa">${w.ipa}</div>
-        <div class="vocab-meaning">${w.meaning}</div>
-      </div>
-    `;
   });
 }
 
 function renderTranslation(aria) {
-  const container = document.getElementById('translation-container');
+  const container = document.getElementById('tab-translation');
   container.innerHTML = '';
-
   aria.lyrics.forEach(item => {
     container.innerHTML += `
-      <div class="translation-block">
-        <div class="translation-original">${item.line}</div>
-        <div class="translation-literal">직역: ${item.literal}</div>
-        <div class="translation-free">의역: ${item.free}</div>
-      </div>
-    `;
+      <div class="translation-item">
+        <div class="trans-original">${item.line}</div>
+        <div class="trans-label">직역</div>
+        <div class="trans-literal">${item.literal}</div>
+        <div class="trans-label" style="margin-top:8px;">의역</div>
+        <div class="trans-free">${item.free}</div>
+      </div>`;
   });
 }
 </script>
