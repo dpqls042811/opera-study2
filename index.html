@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>아리아 가사 공부</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+
+  /* 헤더 */
+  header { background: #16213e; padding: 20px; text-align: center; border-bottom: 2px solid #e94560; }
+  header h1 { font-size: 1.5rem; color: #e94560; }
+
+  /* 메인 */
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+  /* 작곡가 섹션 */
+  .composer-section { margin-bottom: 40px; }
+  .composer-name { font-size: 1.3rem; color: #e94560; border-bottom: 1px solid #e94560; padding-bottom: 8px; margin-bottom: 15px; }
+
+  /* 곡 카드 */
+  .aria-card { background: #16213e; border-radius: 10px; padding: 15px 20px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; border: 1px solid #2a2a4a; }
+  .aria-card:hover { border-color: #e94560; transform: translateX(5px); }
+  .aria-title { font-size: 1rem; color: #fff; }
+  .aria-subtitle { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
+
+  /* 곡 상세 페이지 */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* 뒤로가기 */
+  .back-btn { background: none; border: 1px solid #e94560; color: #e94560; padding: 8px 16px; border-radius: 20px; cursor: pointer; margin-bottom: 20px; font-size: 0.9rem; }
+  .back-btn:hover { background: #e94560; color: #fff; }
+
+  /* 탭 */
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn { background: #16213e; border: 1px solid #2a2a4a; color: #aaa; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+  .tab-btn.active { background: #e94560; border-color: #e94560; color: #fff; }
+
+  /* 탭 내용 */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* 원문 가사 */
+  .lyric-line { padding: 10px 15px; border-radius: 8px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; font-size: 1rem; line-height: 1.6; }
+  .lyric-line:hover { background: #16213e; border-color: #e94560; }
+  .lyric-line.active { background: #16213e; border-color: #e94560; }
+
+  /* 분석 패널 */
+  .analysis-panel { display: none; background: #0f3460; border-radius: 10px; padding: 15px; margin-bottom: 6px; border-left: 3px solid #e94560; }
+  .analysis-panel.active { display: block; }
+  .analysis-section { margin-bottom: 12px; }
+  .analysis-label { font-size: 0.75rem; color: #e94560; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+  .analysis-content { font-size: 0.9rem; line-height: 1.6; }
+  .word-item { display: inline-block; background: #16213e; border-radius: 6px; padding: 4px 10px; margin: 3px; font-size: 0.85rem; }
+  .word-item .word { color: #fff; }
+  .word-item .ipa { color: #aaa; font-size: 0.75rem; }
+  .word-item .meaning { color: #ffd700; font-size: 0.75rem; }
+
+  /* 단어 분석 탭 */
+  .vocab-item { background: #16213e; border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+  .vocab-word { font-size: 1.1rem; color: #fff; margin-bottom: 5px; }
+  .vocab-ipa { color: #aaa; font-size: 0.85rem; margin-bottom: 5px; }
+  .vocab-meaning { color: #ffd700; font-size: 0.9rem; }
+
+  /* 번역 탭 */
+  .translation-block { background: #16213e; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+  .translation-original { color: #aaa; font-style: italic; margin-bottom: 8px; line-height: 1.6; }
+  .translation-literal { color: #fff; margin-bottom: 8px; line-height: 1.6; }
+  .translation-free { color: #ffd700; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- 메인 페이지 -->
+<div id="main-page" class="page active">
+  <header>
+    <h1>🎭 아리아 가사 공부</h1>
+  </header>
+  <div class="container">
+
+    <!-- 베르디 -->
+    <div class="composer-section">
+      <div class="composer-name">베르디</div>
+      <div class="aria-card" onclick="openAria('eri-tu')">
+        <div class="aria-title">Eri tu che macchiavi quell'anima</div>
+        <div class="aria-subtitle">가면무도회 (Un ballo in maschera)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('il-balen')">
+        <div class="aria-title">Il balen del suo sorriso</div>
+        <div class="aria-subtitle">트로바토레 (Il trovatore)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('cortigiani')">
+        <div class="aria-title">Cortigiani, vil razza dannata</div>
+        <div class="aria-subtitle">리골레토 (Rigoletto)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('hai-gia')">
+        <div class="aria-title">Hai già vinta la causa... Vedrò mentr'io sospiro</div>
+        <div class="aria-subtitle">피가로의 결혼 (Le nozze di Figaro)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('di-provenza')">
+        <div class="aria-title">Di Provenza il mar, il suol</div>
+        <div class="aria-subtitle">라 트라비아타 (La traviata)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('per-me-giunto')">
+        <div class="aria-title">Per me giunto è il dì supremo</div>
+        <div class="aria-subtitle">돈 카를로 (Don Carlo)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('io-morro')">
+        <div class="aria-title">Io morrò, ma lieto in core</div>
+        <div class="aria-subtitle">돈 카를로 (Don Carlo)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('pieta-rispetto')">
+        <div class="aria-title">Pietà, rispetto, amore</div>
+        <div class="aria-subtitle">맥베스 (Macbeth)</div>
+      </div>
+    </div>
+
+    <!-- 레온카발로 -->
+    <div class="composer-section">
+      <div class="composer-name">레온카발로</div>
+      <div class="aria-card" onclick="openAria('si-puo')">
+        <div class="aria-title">Si può? (프롤로그)</div>
+        <div class="aria-subtitle">팔리아치 (Pagliacci)</div>
+      </div>
+    </div>
+
+    <!-- 조르다노 -->
+    <div class="composer-section">
+      <div class="composer-name">조르다노</div>
+      <div class="aria-card" onclick="openAria('nemico')">
+        <div class="aria-title">Nemico della patria</div>
+        <div class="aria-subtitle">안드레아 셰니에 (Andrea Chénier)</div>
+      </div>
+    </div>
+
+    <!-- 바그너 -->
+    <div class="composer-section">
+      <div class="composer-name">바그너</div>
+      <div class="aria-card" onclick="openAria('abendstern')">
+        <div class="aria-title">O du mein holder Abendstern</div>
+        <div class="aria-subtitle">탄호이저 (Tannhäuser)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('sehnen')">
+        <div class="aria-title">Mein Sehnen, mein Wähnen</div>
+        <div class="aria-subtitle">뉘른베르크의 명가수 (Die Meistersinger von Nürnberg)</div>
+      </div>
+    </div>
+
+    <!-- 로시니 -->
+    <div class="composer-section">
+      <div class="composer-name">로시니</div>
+      <div class="aria-card" onclick="openAria('largo')">
+        <div class="aria-title">Largo al factotum della città</div>
+        <div class="aria-subtitle">세비야의 이발사 (Il barbiere di Siviglia)</div>
+      </div>
+    </div>
+
+    <!-- 모차르트 -->
+    <div class="composer-section">
+      <div class="composer-name">모차르트</div>
+      <div class="aria-card" onclick="openAria('hai-gia')">
+        <div class="aria-title">Hai già vinta la causa... Vedrò mentr'io sospiro</div>
+        <div class="aria-subtitle">피가로의 결혼 (Le nozze di Figaro)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('aprite')">
+        <div class="aria-title">Aprite un po' quegli occhi</div>
+        <div class="aria-subtitle">피가로의 결혼 (Le nozze di Figaro)</div>
+      </div>
+      <div class="aria-card" onclick="openAria('rivolgete')">
+        <div class="aria-title">Rivolgete a lui lo sguardo</div>
+        <div class="aria-subtitle">코지 판 투테 (Così fan tutte)</div>
+      </div>
+    </div>
+
+    <!-- 구노 -->
+    <div class="composer-section">
+      <div class="composer-name">구노</div>
+      <div class="aria-card" onclick="openAria('avant')">
+        <div class="aria-title">Avant de quitter ces lieux</div>
+        <div class="aria-subtitle">파우스트 (Faust)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 아리아 상세 페이지 -->
+<div id="aria-page" class="page">
+  <header>
+    <div class="container">
+      <button class="back-btn" onclick="goBack()">← 목록으로</button>
+      <h1 id="aria-page-title"></h1>
+      <p id="aria-page-subtitle" style="color:#aaa; font-size:0.85rem; margin-top:5px;"></p>
+    </div>
+  </header>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('lyrics')">원문 가사</button>
+      <button class="tab-btn" onclick="switchTab('vocab')">단어 분석</button>
+      <button class="tab-btn" onclick="switchTab('translation')">번역</button>
+    </div>
+
+    <!-- 원문 가사 탭 -->
+    <div id="tab-lyrics" class="tab-content active">
+      <div id="lyrics-container"></div>
+    </div>
+
+    <!-- 단어 분석 탭 -->
+    <div id="tab-vocab" class="tab-content">
+      <div id="vocab-container"></div>
+    </div>
+
+    <!-- 번역 탭 -->
+    <div id="tab-translation" class="tab-content">
+      <div id="translation-container"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================
+// 아리아 데이터
+// =====================
+const ariaData = {
+
+  'eri-tu': {
+    title: "Eri tu che macchiavi quell'anima",
+    subtitle: "가면무도회 (Un ballo in maschera) - 베르디",
+    lyrics: [
+      {
+        line: "Eri tu che macchiavi quell'anima,",
+        words: [
+          { word: "Eri", ipa: "[ˈɛːri]", meaning: "너였다 (essere 2인칭 단수 반과거)" },
+          { word: "tu", ipa: "[tu]", meaning: "너" },
+          { word: "che", ipa: "[ke]", meaning: "~한 (관계대명사)" },
+          { word: "macchiavi", ipa: "[makˈkjaːvi]", meaning: "더럽혔다 (macchiare 2인칭 단수 반과거)" },
+          { word: "quell'anima", ipa: "[kwelˈlaːnima]", meaning: "그 영혼을" },
+        ],
+        literal: "너였구나, 그 영혼을 더럽힌 것이,",
+        free: "네가 그 영혼을 더럽혔구나,"
+      },
+      {
+        line: "la delizia dell'anima mia;",
+        words: [
+          { word: "la delizia", ipa: "[la deˈlittsja]", meaning: "기쁨, 환희" },
+          { word: "dell'anima", ipa: "[delˈlaːnima]", meaning: "영혼의" },
+          { word: "mia", ipa: "[ˈmiːa]", meaning: "나의" },
+        ],
+        literal: "내 영혼의 기쁨이었던 그녀를;",
+        free: "내 영혼의 기쁨이었던 그녀를;"
+      },
+      {
+        line: "che m'hai fatto, che m'hai fatto?",
+        words: [
+          { word: "che", ipa: "[ke]", meaning: "무엇을" },
+          { word: "m'hai fatto", ipa: "[mai ˈfatto]", meaning: "나에게 했느냐 (fare 현재완료)" },
+        ],
+        literal: "네가 나에게 무슨 짓을 한 것이냐?",
+        free: "네가 나에게 무슨 짓을 한 것이냐?"
+      },
+      {
+        line: "Tradir mi potevi così?",
+        words: [
+          { word: "Tradir", ipa: "[traˈdiːr]", meaning: "배신하다" },
+          { word: "mi", ipa: "[mi]", meaning: "나를" },
+          { word: "potevi", ipa: "[poˈteːvi]", meaning: "할 수 있었느냐 (potere 반과거)" },
+          { word: "così", ipa: "[koˈziː]", meaning: "이렇게" },
+        ],
+        literal: "이렇게 나를 배신할 수 있었느냐?",
+        free: "이렇게 나를 배신할 수 있었단 말이냐?"
+      },
+      {
+        line: "O dolcezze perdute! o memorie",
+        words: [
+          { word: "O", ipa: "[ɔ]", meaning: "오! (감탄사)" },
+          { word: "dolcezze", ipa: "[dolˈtʃettse]", meaning: "달콤함, 감미로움 (복수)" },
+          { word: "perdute", ipa: "[perˈduːte]", meaning: "잃어버린" },
+          { word: "memorie", ipa: "[meˈmɔːrje]", meaning: "추억들" },
+        ],
+        literal: "오, 잃어버린 달콤함이여! 오, 추억들이여",
+        free: "오, 사라진 달콤한 시간들이여! 오, 추억들이여"
+      },
+      {
+        line: "d'un amplesso che l'essere india!",
+        words: [
+          { word: "d'un amplesso", ipa: "[dun amˈplɛsso]", meaning: "포옹의" },
+          { word: "che", ipa: "[ke]", meaning: "~하는" },
+          { word: "l'essere", ipa: "[ˈlɛssere]", meaning: "존재를" },
+          { word: "india", ipa: "[ˈindja]", meaning: "신성하게 하다 (indiare)" },
+        ],
+        literal: "존재를 신성하게 하는 포옹의 추억이여!",
+        free: "나를 신성하게 만들었던 그 포옹의 추억이여!"
+      },
+      {
+        line: "Quando Amelia sì bella, sì candida",
+        words: [
+          { word: "Quando", ipa: "[ˈkwando]", meaning: "~할 때" },
+          { word: "Amelia", ipa: "[aˈmɛːlja]", meaning: "아멜리아 (인명)" },
+          { word: "sì bella", ipa: "[si ˈbɛlla]", meaning: "그토록 아름다운" },
+          { word: "sì candida", ipa: "[si ˈkandida]", meaning: "그토록 순수한" },
+        ],
+        literal: "아멜리아가 그토록 아름답고 순수했을 때",
+        free: "아멜리아가 그토록 아름답고 순수했을 때"
+      },
+      {
+        line: "sul mio seno brillava d'amor!",
+        words: [
+          { word: "sul mio seno", ipa: "[sul ˈmiːo ˈseːno]", meaning: "내 가슴 위에서" },
+          { word: "brillava", ipa: "[brilˈlaːva]", meaning: "빛났다 (brillare 반과거)" },
+          { word: "d'amor", ipa: "[daˈmɔːr]", meaning: "사랑으로" },
+        ],
+        literal: "내 가슴 위에서 사랑으로 빛났었지!",
+        free: "내 품 안에서 사랑으로 빛나고 있었지!"
+      },
+      {
+        line: "È finita: non siede che l'ira",
+        words: [
+          { word: "È finita", ipa: "[ɛ fiˈniːta]", meaning: "끝났다" },
+          { word: "non siede", ipa: "[non ˈsjɛːde]", meaning: "자리잡지 않는다" },
+          { word: "che l'ira", ipa: "[ke ˈliːra]", meaning: "분노만이" },
+        ],
+        literal: "끝났다: 분노만이 자리잡고 있을 뿐",
+        free: "모든 것이 끝났다: 이제 분노만이 남아있을 뿐"
+      },
+      {
+        line: "e il disprezzo nel vedovo cor.",
+        words: [
+          { word: "e il disprezzo", ipa: "[e il disˈprɛttso]", meaning: "그리고 경멸이" },
+          { word: "nel vedovo cor", ipa: "[nel ˈvɛːdovo kɔːr]", meaning: "홀로된 마음속에" },
+        ],
+        literal: "그리고 경멸이 홀로된 마음속에.",
+        free: "그리고 경멸만이 이 외로운 가슴속에 남아있다."
+      },
+      {
+        line: "Eri tu, eri tu!",
+        words: [
+          { word: "Eri tu", ipa: "[ˈɛːri tu]", meaning: "너였구나" },
+        ],
+        literal: "너였구나, 너였구나!",
+        free: "바로 너였구나, 너였어!"
+      },
+      {
+        line: "O dolcezze perdute! o speranze",
+        words: [
+          { word: "O", ipa: "[ɔ]", meaning: "오! (감탄사)" },
+          { word: "dolcezze perdute", ipa: "[dolˈtʃettse perˈduːte]", meaning: "잃어버린 달콤함" },
+          { word: "speranze", ipa: "[speˈrantse]", meaning: "희망들" },
+        ],
+        literal: "오, 잃어버린 달콤함이여! 오, 희망들이여",
+        free: "오, 사라진 달콤한 시간들이여! 오, 희망들이여"
+      },
+      {
+        line: "d'un avvenir che in fiore già muor!",
+        words: [
+          { word: "d'un avvenir", ipa: "[dun avveˈniːr]", meaning: "미래의" },
+          { word: "che in fiore", ipa: "[ke in ˈfjɔːre]", meaning: "꽃피는 중에" },
+          { word: "già muor", ipa: "[dʒa mwɔːr]", meaning: "이미 죽어가는" },
+        ],
+        literal: "꽃피는 중에 이미 죽어가는 미래의 희망들이여!",
+        free: "꽃도 피기 전에 이미 시들어버린 미래의 희망들이여!"
+      },
+      {
+        line: "O memoria, sì cara e funesta,",
+        words: [
+          { word: "O memoria", ipa: "[ɔ meˈmɔːrja]", meaning: "오, 추억이여" },
+          { word: "sì cara", ipa: "[si ˈkaːra]", meaning: "그토록 소중한" },
+          { word: "e funesta", ipa: "[e fuˈnɛsta]", meaning: "그리고 불길한" },
+        ],
+        literal: "오, 그토록 소중하고도 불길한 추억이여,",
+        free: "오, 소중하면서도 가슴 아픈 추억이여,"
+      },
+      {
+        line: "deh, parti, parti, crudel dal mio cor!",
+        words: [
+          { word: "deh", ipa: "[dɛ]", meaning: "제발 (간청의 감탄사)" },
+          { word: "parti", ipa: "[ˈpaːrti]", meaning: "떠나라 (partire 명령형)" },
+          { word: "crudel", ipa: "[kruˈdɛl]", meaning: "잔인한" },
+          { word: "dal mio cor", ipa: "[dal ˈmiːo kɔːr]", meaning: "내 마음에서" },
+        ],
+        literal: "제발, 떠나라, 떠나라, 잔인한 것이여, 내 마음에서!",
+        free: "제발, 떠나라, 이 잔인한 추억이여, 내 가슴에서!"
+      },
+    ]
+  },
+
+  'il-balen': {
+    title: "Il balen del suo sorriso",
+    subtitle: "트로바토레 (Il trovatore) - 베르디",
+    lyrics: [
+      {
+        line: "Il balen del suo sorriso",
+        words: [
+          { word: "Il balen", ipa: "[il baˈlɛn]", meaning: "번쩍임, 빛남" },
+          { word: "del suo sorriso", ipa: "[del ˈsuːo sorˈriːzo]", meaning: "그녀의 미소의" },
+        ],
+        literal: "그녀의 미소의 번쩍임",
+        free: "그녀의 미소가 빛나는 것"
+      },
+      {
+        line: "d'una stella vince il raggio;",
+        words: [
+          { word: "d'una stella", ipa: "[ˈduːna ˈstɛlla]", meaning: "별의" },
+          { word: "vince", ipa: "[ˈvintʃe]", meaning: "능가한다" },
+          { word: "il raggio", ipa: "[il ˈraddʒo]", meaning: "빛, 광선" },
+        ],
+        literal: "별의 빛을 능가한다;",
+        free: "별빛보다도 더 찬란하다;"
+      },
+      {
+        line: "il fulgor del suo bel viso",
+        words: [
+          { word: "il fulgor", ipa: "[il fulˈɡɔːr]", meaning: "광채, 빛남" },
+          { word: "del suo bel viso", ipa: "[del ˈsuːo bɛl ˈviːzo]", meaning: "그녀의 아름다운 얼굴의" },
+        ],
+        literal: "그녀의 아름다운 얼굴의 광채는",
+        free: "그녀의 아름다운 얼굴에서 뿜어나오는 광채는"
+      },
+      {
+        line: "nova luce al dì dà;",
+        words: [
+          { word: "nova luce", ipa: "[ˈnɔːva ˈluːtʃe]", meaning: "새로운 빛" },
+          { word: "al dì", ipa: "[al diː]", meaning: "낮에" },
+          { word: "dà", ipa: "[da]", meaning: "준다" },
+        ],
+        literal: "낮에 새로운 빛을 준다;",
+        free: "대낮에도 새로운 빛을 더해준다;"
+      },
+      {
+        line: "ah! l'amor, l'amore ond'ardo",
+        words: [
+          { word: "ah!", ipa: "[a]", meaning: "아! (감탄사)" },
+          { word: "l'amor", ipa: "[laˈmɔːr]", meaning: "사랑" },
+          { word: "ond'ardo", ipa: "[onˈdardo]", meaning: "내가 불타는 (ardere 1인칭 단수)" },
+        ],
+        literal: "아! 내가 불타는 사랑,",
+        free: "아! 내 가슴을 불태우는 이 사랑,"
+      },
+      {
+        line: "le favelli in mio favor!",
+        words: [
+          { word: "le favelli", ipa: "[le faˈvɛlli]", meaning: "그녀에게 말해다오 (favellare 접속법)" },
+          { word: "in mio favor", ipa: "[in ˈmiːo faˈvɔːr]", meaning: "나를 위해" },
+        ],
+        literal: "나를 위해 그녀에게 말해다오!",
+        free: "나를 위해 그녀에게 전해다오!"
+      },
+      {
+        line: "Speranza non m'abbandona;",
+        words: [
+          { word: "Speranza", ipa: "[speˈrantsa]", meaning: "희망" },
+          { word: "non m'abbandona", ipa: "[non mabbanˈdɔːna]", meaning: "나를 버리지 않는다" },
+        ],
+        literal: "희망은 나를 버리지 않는다;",
+        free: "희망은 아직 나를 떠나지 않았다;"
+      },
+      {
+        line: "conforto, ah! mi porge amor.",
+        words: [
+          { word: "conforto", ipa: "[konˈfɔːrto]", meaning: "위안" },
+          { word: "ah!", ipa: "[a]", meaning: "아! (감탄사)" },
+          { word: "mi porge", ipa: "[mi ˈpɔːrdʒe]", meaning: "나에게 준다" },
+          { word: "amor", ipa: "[aˈmɔːr]", meaning: "사랑" },
+        ],
+        literal: "아! 사랑이 나에게 위안을 준다.",
+        free: "아! 사랑이 나에게 위안을 가져다준다."
+      },
+      {
+        line: "Ah! l'amor, l'amore ond'ardo",
+        words: [
+          { word: "Ah!", ipa: "[a]", meaning: "아! (감탄사)" },
+          { word: "l'amor", ipa: "[laˈmɔːr]", meaning: "사랑" },
+          { word: "ond'ardo", ipa: "[onˈdardo]", meaning: "내가 불타는" },
+        ],
+        literal: "아! 내가 불타는 사랑,",
+        free: "아! 내 가슴을 불태우는 이 사랑,"
+      },
+      {
+        line: "le favelli in mio favor!",
+        words: [
+          { word: "le favelli", ipa: "[le faˈvɛlli]", meaning: "그녀에게 말해다오" },
+          { word: "in mio favor", ipa: "[in ˈmiːo faˈvɔːr]", meaning: "나를 위해" },
+        ],
+        literal: "나를 위해 그녀에게 말해다오!",
+        free: "나를 위해 그녀에게 전해다오!"
+      },
+      {
+        line: "Per me ora fatale,",
+        words: [
+          { word: "Per me", ipa: "[per me]", meaning: "나에게" },
+          { word: "ora fatale", ipa: "[ˈɔːra faˈtaːle]", meaning: "운명의 시간" },
+        ],
+        literal: "나에게 운명의 시간이여,",
+        free: "나에게 찾아온 운명의 순간이여,"
+      },
+      {
+        line: "non incrudelir!",
+        words: [
+          { word: "non incrudelir", ipa: "[non inkrudeˈliːr]", meaning: "잔인하게 굴지 마라" },
+        ],
+        literal: "잔인하게 굴지 마라!",
+        free: "나에게 잔인하게 굴지 마라!"
+      },
+    ]
+  },
+
+};
+
+// =====================
+// 페이지 전환
+// =====================
+let currentAria = null;
+
+function openAria(ariaId) {
+  const aria = ariaData[ariaId];
+  if (!aria) {
+    alert('준비 중인 곡입니다!');
+    return;
+  }
+  currentAria = ariaId;
+
+  document.getElementById('aria-page-title').textContent = aria.title;
+  document.getElementById('aria-page-subtitle').textContent = aria.subtitle;
+
+  renderLyrics(aria);
+  renderVocab(aria);
+  renderTranslation(aria);
+
+  document.getElementById('main-page').classList.remove('active');
+  document.getElementById('aria-page').classList.add('active');
+
+  // 탭 초기화
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector('.tab-btn').classList.add('active');
+  document.getElementById('tab-lyrics').classList.add('active');
+
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  document.getElementById('aria-page').classList.remove('active');
+  document.getElementById('main-page').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tabName).classList.add('active');
+}
+
+// =====================
+// 렌더링
+// =====================
+function renderLyrics(aria) {
+  const container = document.getElementById('lyrics-container');
+  container.innerHTML = '';
+
+  aria.lyrics.forEach((item, index) => {
+    const lineDiv = document.createElement('div');
+    lineDiv.className = 'lyric-line';
+    lineDiv.textContent = item.line;
+    lineDiv.onclick = () => toggleAnalysis(index);
+    lineDiv.id = 'line-' + index;
+
+    const panelDiv = document.createElement('div');
+    panelDiv.className = 'analysis-panel';
+    panelDiv.id = 'panel-' + index;
+
+    // 단어 분석
+    let wordsHTML = '<div class="analysis-section"><div class="analysis-label">단어 분석</div><div>';
+    item.words.forEach(w => {
+      wordsHTML += `<div class="word-item">
+        <div class="word">${w.word}</div>
+        <div class="ipa">${w.ipa}</div>
+        <div class="meaning">${w.meaning}</div>
+      </div>`;
+    });
+    wordsHTML += '</div></div>';
+
+    // 직역
+    const literalHTML = `<div class="analysis-section"><div class="analysis-label">직역</div><div class="analysis-content">${item.literal}</div></div>`;
+
+    // 의역
+    const freeHTML = `<div class="analysis-section"><div class="analysis-label">의역</div><div class="analysis-content" style="color:#ffd700">${item.free}</div></div>`;
+
+    panelDiv.innerHTML = wordsHTML + literalHTML + freeHTML;
+
+    container.appendChild(lineDiv);
+    container.appendChild(panelDiv);
+  });
+}
+
+function toggleAnalysis(index) {
+  const line = document.getElementById('line-' + index);
+  const panel = document.getElementById('panel-' + index);
+  const isActive = panel.classList.contains('active');
+
+  // 모두 닫기
+  document.querySelectorAll('.analysis-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('active'));
+
+  // 클릭한 것만 열기 (이미 열려있으면 닫기)
+  if (!isActive) {
+    panel.classList.add('active');
+    line.classList.add('active');
+  }
+}
+
+function renderVocab(aria) {
+  const container = document.getElementById('vocab-container');
+  container.innerHTML = '';
+
+  const allWords = [];
+  aria.lyrics.forEach(item => {
+    item.words.forEach(w => {
+      if (!allWords.find(x => x.word === w.word)) {
+        allWords.push(w);
+      }
+    });
+  });
+
+  allWords.forEach(w => {
+    container.innerHTML += `
+      <div class="vocab-item">
+        <div class="vocab-word">${w.word}</div>
+        <div class="vocab-ipa">${w.ipa}</div>
+        <div class="vocab-meaning">${w.meaning}</div>
+      </div>
+    `;
+  });
+}
+
+function renderTranslation(aria) {
+  const container = document.getElementById('translation-container');
+  container.innerHTML = '';
+
+  aria.lyrics.forEach(item => {
+    container.innerHTML += `
+      <div class="translation-block">
+        <div class="translation-original">${item.line}</div>
+        <div class="translation-literal">직역: ${item.literal}</div>
+        <div class="translation-free">의역: ${item.free}</div>
+      </div>
+    `;
+  });
+}
+</script>
+</body>
+</html>
